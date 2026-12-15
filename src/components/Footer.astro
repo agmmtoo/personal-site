@@ -1,79 +1,98 @@
 ---
-const res = await fetch(
-  `https://api.github.com/repos/agmmtoo/personal-site/commits`
-);
-const commits = await res.json();
+import { GITHUB_USER, SOCIAL_LINKS } from '../consts';
+import FormattedDate from './FormattedDate.astro';
 
-const latestCommit = commits[0];
-const commitHash = latestCommit?.sha?.slice(0, 7) ?? 0;
-const commitDate = new Date(latestCommit?.commit?.author?.date);
-const commitUrl = latestCommit?.html_url;
+// Runs once at build time. If GitHub is unreachable or rate-limits us, the
+// "Updated on" line is simply left out instead of failing the build.
+async function getLatestCommit() {
+	try {
+		const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
+		if (import.meta.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${import.meta.env.GITHUB_TOKEN}`;
+		const res = await fetch(
+			`https://api.github.com/repos/${GITHUB_USER}/personal-site/commits?per_page=1`,
+			{ headers },
+		);
+		if (!res.ok) return undefined;
+		const [commit] = await res.json();
+		if (!commit?.sha) return undefined;
+		return {
+			hash: commit.sha.slice(0, 7) as string,
+			date: new Date(commit.commit.author.date),
+			url: commit.html_url as string,
+		};
+	} catch {
+		return undefined;
+	}
+}
+
+const latestCommit = await getLatestCommit();
 ---
 
 <footer>
-  <div class="container">
-    <div class="resources">
-      <h4>Resources</h4>
-      <a href="/projects">Projects</a>
-      <a href="/writing">Writing</a>
-    </div>
-    <div id="contacts">
-      <h4>Contacts</h4>
-      <a href="https://github.com/agmmtoo">Github</a>
-      <a href="https://twitter.com/agmmtoo">Twitter</a>
-      <a href="https://www.linkedin.com/in/agmmtoo">LinkedIn</a>
-    </div>
-  </div>
-  <p>Copyright &copy; {new Date().getFullYear()} agmmtoo</p>
-  <span
-    >Updated on {commitDate.getDate()}/{commitDate.getMonth()}/{
-      commitDate.getFullYear()
-    } [<a href={commitUrl}>{commitHash}</a>]</span
-  >
+	<div class="container">
+		<div>
+			<h4>Resources</h4>
+			<a href="/projects/">Projects</a>
+			<a href="/writing/">Writing</a>
+			<a href="/resume/">Resume</a>
+			<a href="/rss.xml">RSS</a>
+		</div>
+		<div>
+			<h4>Contacts</h4>
+			{SOCIAL_LINKS.map(({ label, href }) => <a href={href} rel="me">{label}</a>)}
+		</div>
+	</div>
+	<p>Copyright &copy; {new Date().getFullYear()} agmmtoo</p>
+	{
+		latestCommit && (
+			<span class="updated">
+				Updated on <FormattedDate date={latestCommit.date} /> [
+				<a href={latestCommit.url}>{latestCommit.hash}</a>]
+			</span>
+		)
+	}
 </footer>
 
 <style>
-  footer {
-    color: var(--accents-5);
-    padding: var(--padding-1);
-    border-top: 1px solid var(--accents-2);
-    background-color: var(--accents-1);
-    & p {
-      font-size: small;
-      text-align: center;
-    }
+	footer {
+		color: var(--accents-5);
+		padding: var(--padding-1);
+		border-top: 1px solid var(--accents-2);
+		background-color: var(--accents-1);
 
-    & span {
-      font-size: xx-small;
-      font-weight: bold;
-      text-align: right;
-      display: block;
-    }
+		& > * + * {
+			margin-top: var(--padding-1);
+		}
+		& p {
+			font-size: small;
+			text-align: center;
+		}
+		& a {
+			color: inherit;
+		}
+	}
 
-    & a {
-      color: inherit;
-    }
+	.container {
+		display: flex;
+		justify-content: space-between;
+		max-width: var(--content-width);
+		margin: auto;
 
-    & > * + * {
-      margin-top: var(--padding-1);
-    }
-  }
+		& a {
+			display: block;
+			text-decoration: none;
 
-  .container {
-    display: flex;
-    justify-content: space-between;
-    max-width: 46rem;
-    margin: auto;
-  }
+			&:hover {
+				color: var(--accents-6);
+				text-decoration: underline;
+			}
+		}
+	}
 
-  .container a {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-
-    &:hover {
-      color: var(--accents-6);
-      text-decoration: underline;
-    }
-  }
+	.updated {
+		display: block;
+		font-size: xx-small;
+		font-weight: bold;
+		text-align: right;
+	}
 </style>

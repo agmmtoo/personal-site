@@ -1,0 +1,116 @@
+---
+import { getFeaturedProjects } from '../../utils/projects';
+
+const featuredProjects = (await getFeaturedProjects()).slice(0, 4);
+---
+
+<section>
+	<div class="featured-projects-grid">
+		{
+			featuredProjects.map(({ id, data }) => (
+				<a href={`/projects/${id}/`} class="block-link project tilt-card">
+					<h2>{data.name}</h2>
+					<p>{data.description}</p>
+				</a>
+			))
+		}
+		<a href="/projects/" class="block-link project tilt-card">
+			<h2>See all projects</h2>
+			<p>See all projects &rarr;</p>
+		</a>
+	</div>
+</section>
+
+<style>
+	section {
+		min-height: 80vh;
+		display: grid;
+		place-items: center;
+	}
+	.featured-projects-grid {
+		width: 100%;
+		max-width: 40rem;
+		margin: auto;
+		gap: 0.5rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: minmax(10rem, auto);
+	}
+	@media (min-width: 768px) {
+		.featured-projects-grid {
+			gap: 1rem;
+		}
+	}
+
+	.project {
+		padding: 1rem;
+		border: 1px solid transparent;
+		border-radius: 4px;
+		overflow: hidden;
+	}
+	.project:first-child {
+		grid-row: span 2;
+	}
+	.tilt-card {
+		box-shadow: var(--shadow-embossed);
+		transform-style: preserve-3d;
+		transform: perspective(1000px);
+
+		& h2,
+		& p {
+			transition: transform 400ms ease;
+		}
+		&:hover h2,
+		&:hover p {
+			transform: translateZ(20px);
+		}
+		& h2 {
+			margin-bottom: 0.5rem;
+			font-family: var(--font-display);
+			font-size: 0.67em;
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.5ch;
+		}
+		& p {
+			color: var(--accents-6);
+		}
+		&:hover {
+			background-color: var(--accents-1);
+			border-color: var(--theme-1);
+		}
+		&:hover h2 {
+			color: var(--theme-1);
+			text-decoration: underline;
+		}
+	}
+	:global(:root.dark) .tilt-card {
+		border-color: var(--accents-2);
+	}
+	:global(:root.dark) .tilt-card:hover {
+		border-color: var(--theme-1);
+	}
+	/* Narrow phones: tighter spacing so long names don't break mid-word. */
+	@media (max-width: 400px) {
+		.tilt-card h2 {
+			letter-spacing: 0.2ch;
+		}
+	}
+</style>
+
+<script>
+	import VanillaTilt from 'vanilla-tilt';
+
+	// Tilt only for a mouse, and only for visitors who are fine with motion.
+	const wantsTilt = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+	if (wantsTilt.matches) {
+		VanillaTilt.init(Array.from(document.querySelectorAll<HTMLElement>('.tilt-card')), {
+			glare: true,
+			'max-glare': 0.2,
+			scale: 1.02,
+			max: 6,
+			speed: 1000,
+			gyroscope: false,
+		});
+	}
+</script>

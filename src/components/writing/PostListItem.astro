@@ -1,49 +1,53 @@
 ---
-const { link, date, title, description } = Astro.props;
+import FormattedDate from '../FormattedDate.astro';
+
+interface Props {
+	href: string;
+	title: string;
+	date: Date;
+	description?: string;
+}
+
+const { href, title, date, description } = Astro.props;
 ---
 
-<div class="post">
-  <div>
-  <a href={link}>{title}</a>
-  <p>{description}</p>
-</div>
-  <span
-    >{
-      Intl.DateTimeFormat("mm", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }).format(date)
-    }</span
-  >
-</div>
+<li class="post">
+	<div>
+		<a href={href}>{title}</a>
+		{description && <p>{description}</p>}
+	</div>
+	<FormattedDate date={date} />
+</li>
 
 <style>
-  .post {
-    margin: 2rem 0;
-    display: flex;
-    justify-content: space-between;
-    text-underline-offset: 0.6em;
-    :hover a {
-      color: var(--theme-1);
-      text-decoration-color: var(--theme-1);
-    }
-    & span,
-    & a {
-      color: currentColor;
-      display: block;
-    }
+	.post {
+		margin: 2rem 0;
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		text-underline-offset: 0.6em;
 
-    & a:visited:not(:hover),
-    & span {
-      text-decoration-color: var(--accents-4);
-      color: var(--accents-4);
-    }
-    & p {
-      margin-top: 2ch;
-      font-weight: 500;
-      font-size: small;
-      color: var(--accents-5);
-    }
-  }
+		& a {
+			display: block;
+			color: currentColor;
+		}
+		&:hover a {
+			color: var(--theme-1);
+			text-decoration-color: var(--theme-1);
+		}
+		& a:visited:not(:hover),
+		& time {
+			color: var(--accents-4);
+			text-decoration-color: var(--accents-4);
+		}
+		& time {
+			flex-shrink: 0;
+		}
+		& p {
+			margin-top: 2ch;
+			font-weight: 500;
+			font-size: small;
+			color: var(--accents-5);
+		}
+	}
 </style>

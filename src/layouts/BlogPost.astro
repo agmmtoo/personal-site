@@ -1,0 +1,122 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import { OG_IMAGE } from '../consts';
+import { breadcrumbs, personId, websiteId } from '../utils/structured-data';
+import BaseLayout from './BaseLayout.astro';
+
+type Props = CollectionEntry<'posts'>['data'];
+
+const { title, description, pubDate, updatedDate, tags, lang } = Astro.props;
+
+const site = Astro.site!;
+const url = new URL(Astro.url.pathname, site).href;
+const jsonLd = [
+	{
+		'@type': 'BlogPosting',
+		'@id': `${url}#post`,
+		url,
+		mainEntityOfPage: url,
+		headline: title,
+		description,
+		datePublished: pubDate.toISOString(),
+		dateModified: (updatedDate ?? pubDate).toISOString(),
+		inLanguage: lang,
+		keywords: tags,
+		image: new URL(OG_IMAGE.src, site).href,
+		author: { '@id': personId(site) },
+		publisher: { '@id': personId(site) },
+		isPartOf: { '@id': websiteId(site) },
+	},
+	breadcrumbs(site, [
+		['Writing', '/writing/'],
+		[title, Astro.url.pathname],
+	]),
+];
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	lang={lang}
+	type="article"
+	article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags }}
+	jsonLd={jsonLd}
+	paper
+>
+	<article>
+		<header class="title">
+			<h1>{title}</h1>
+			<div class="post-metadata">
+				<div class="dates">
+					<FormattedDate date={pubDate} />
+					{
+						updatedDate && (
+							<span class="last-updated-on">
+								Last updated on <FormattedDate date={updatedDate} />
+							</span>
+						)
+					}
+				</div>
+				{
+					tags.length > 0 && (
+						<ul class="tags">
+							{tags.map((tag) => (
+								<li>
+									<a href={`/writing/tags/${tag}/`}>{tag}</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</div>
+		</header>
+		<hr />
+		<div class="prose">
+			<slot />
+		</div>
+	</article>
+</BaseLayout>
+
+<style>
+	article {
+		max-width: var(--content-width);
+		margin: 0 auto;
+	}
+	.title h1 {
+		margin-bottom: 1rem;
+	}
+	.post-metadata {
+		color: var(--accents-4);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		justify-content: space-between;
+	}
+	.last-updated-on {
+		display: block;
+		font-style: italic;
+		font-size: small;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		padding: 0;
+		list-style: none;
+		letter-spacing: 0.2ch;
+
+		& a {
+			color: inherit;
+
+			&:hover {
+				color: var(--theme-1);
+			}
+		}
+	}
+	hr {
+		border: none;
+		border-top: 1px dotted var(--accents-3);
+		margin: var(--padding-1) 0;
+	}
+</style>

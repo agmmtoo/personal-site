@@ -1,35 +1,71 @@
 ---
-import { getCollection } from "astro:content";
-import PostListItem from "../../components/writing/PostListItem.astro";
-const allPosts = await getCollection("posts");
+import PostListItem from '../../components/writing/PostListItem.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts } from '../../utils/posts';
+import { breadcrumbs, personId } from '../../utils/structured-data';
 
-import BaseLayout from "../../layouts/BaseLayout.astro";
+const posts = await getPosts();
+
+const site = Astro.site!;
+const jsonLd = [
+	{
+		'@type': 'Blog',
+		name: 'Writing',
+		url: new URL('/writing/', site).href,
+		author: { '@id': personId(site) },
+		blogPost: posts.map((p) => ({
+			'@type': 'BlogPosting',
+			headline: p.data.title,
+			url: new URL(`/writing/${p.id}/`, site).href,
+			datePublished: p.data.pubDate.toISOString(),
+			inLanguage: p.data.lang,
+		})),
+	},
+	breadcrumbs(site, [['Writing', '/writing/']]),
+];
 ---
 
-<BaseLayout title="Writing">
-  <section>
-    {
-      allPosts
-        .toSorted(
-          (a, b) =>
-            new Date(b.data.pubDate).getTime() -
-            new Date(a.data.pubDate).getTime()
-        )
-        .map((post) => (
-          <PostListItem
-            link={post.slug}
-            title={post.data.title}
-            date={post.data.pubDate}
-            description={post.data.description}
-          />
-        ))
-    }
-  </section>
+<BaseLayout
+	title="Writing"
+	description="Writing by Aung Myint Myat Oo, in English and Burmese."
+	jsonLd={jsonLd}
+>
+	<section>
+		<ul>
+			{
+				posts.map((post) => (
+					<PostListItem
+						href={`/writing/${post.id}/`}
+						title={post.data.title}
+						date={post.data.pubDate}
+						description={post.data.description}
+					/>
+				))
+			}
+		</ul>
+		<p class="all-tags"><a href="/writing/tags/">Browse by tag &rarr;</a></p>
+	</section>
 </BaseLayout>
 
 <style>
-  section {
-    max-width: 46rem;
-    margin: 0 auto;
-  }
+	section {
+		max-width: var(--content-width);
+		margin: 0 auto;
+	}
+	ul {
+		padding: 0;
+		list-style: none;
+	}
+	.all-tags {
+		font-size: small;
+		text-align: right;
+
+		& a {
+			color: var(--accents-4);
+
+			&:hover {
+				color: var(--theme-1);
+			}
+		}
+	}
 </style>

@@ -2,6 +2,7 @@
 title: "ပျင်းတဲ့အကြောင်း"
 description: "title အတိုင်းပါပဲ"
 pubDate: 2024-02-17
+lang: my
 tags: ["mm"]
 ---
 

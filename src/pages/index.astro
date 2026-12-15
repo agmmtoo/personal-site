@@ -1,10 +1,21 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Intro from "../components/landing/Intro.astro";
-import Projects from "../components/landing/Projects.astro";
+import FeaturedProjects from '../components/landing/FeaturedProjects.astro';
+import Intro from '../components/landing/Intro.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { personId } from '../utils/structured-data';
+
+const site = Astro.site!;
+const jsonLd = [
+	{
+		'@type': 'ProfilePage',
+		url: site.href,
+		mainEntity: { '@id': personId(site) },
+		about: { '@id': personId(site) },
+	},
+];
 ---
 
-<BaseLayout title="agmmtoo">
-  <Intro />
-  <Projects />
+<BaseLayout type="profile" jsonLd={jsonLd}>
+	<Intro />
+	<FeaturedProjects />
 </BaseLayout>

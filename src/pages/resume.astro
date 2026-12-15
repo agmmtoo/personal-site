@@ -1,0 +1,194 @@
+---
+import { profile } from '../data/resume';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbs, personFull, personId } from '../utils/structured-data';
+
+const p = profile;
+const site = Astro.site!;
+const description = `${p.name}, ${p.title.toLowerCase()} in ${p.location.city}: focus, skills, roles and certifications. Full resume on LinkedIn.`;
+
+const jsonLd = [
+	personFull(site),
+	{
+		'@type': 'ProfilePage',
+		url: new URL('/resume/', site).href,
+		name: `${p.name} — Resume`,
+		description,
+		mainEntity: { '@id': personId(site) },
+		inLanguage: 'en',
+	},
+	breadcrumbs(site, [['Resume', '/resume/']]),
+];
+---
+
+<BaseLayout title="Resume" description={description} type="profile" jsonLd={jsonLd}>
+	<div class="profile">
+		<header class="page-heading">
+			<h1>Resume</h1>
+		</header>
+		<p class="lead">{p.summary}</p>
+		<p class="meta">
+			{p.location.city}, {p.location.country} · Speaks {p.languages.join(' and ')}
+		</p>
+		<p class="more">
+			<a href={p.linkedin.href}>Full resume and contact on LinkedIn&nbsp;&rarr;</a>
+		</p>
+
+		<section aria-labelledby="experience">
+			<h2 id="experience" class="eyebrow">Experience</h2>
+			<ul class="rows">
+				{
+					p.experience.map((job) => (
+						<li>
+							<span>
+								{job.role} <span class="muted">· {job.focus}</span>
+							</span>
+							<span class="muted years">
+								{job.start} – {job.end ?? 'now'}
+							</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section aria-labelledby="certifications">
+			<h2 id="certifications" class="eyebrow">Certifications</h2>
+			<ul class="rows">
+				{
+					p.certifications.map((c) => (
+						<li>
+							<span>
+								{c.name} <span class="muted">· {c.issuer}</span>
+							</span>
+							<a class="quiet" href={c.href} aria-label={`Verify ${c.name} on Credly`}>
+								Verify
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section aria-labelledby="skills">
+			<h2 id="skills" class="eyebrow">Skills</h2>
+			<ul class="rows">
+				{
+					p.skills.map((s) => (
+						<li>
+							<span class="label">{s.label}</span>
+							<ul class="tags">
+								{s.items.map((item) => (
+									<li>{item}</li>
+								))}
+							</ul>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+</BaseLayout>
+
+<style>
+	.profile {
+		max-width: var(--content-width);
+		margin: 0 auto;
+		padding-bottom: 3rem;
+	}
+
+	.lead {
+		font-size: 1.2rem;
+		line-height: 1.7;
+	}
+	.meta {
+		margin-top: 1rem;
+		color: var(--accents-4);
+		font-size: small;
+	}
+
+	section {
+		margin-top: 3.5rem;
+	}
+
+	/* One fact per line: label or name on the left, detail on the right. */
+	.rows {
+		padding: 0;
+		list-style: none;
+
+		& > li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0.25rem 1.5rem;
+			padding-block: 0.85rem;
+			border-bottom: 1px dotted var(--accents-3);
+		}
+		& > li:first-child {
+			border-top: 1px dotted var(--accents-3);
+		}
+	}
+	.label {
+		min-width: 9rem;
+		color: var(--accents-5);
+		font-size: small;
+	}
+	.muted {
+		color: var(--accents-4);
+	}
+	.years {
+		font-size: small;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* "go / typescript / sql", like the tags on project cards */
+	.tags {
+		flex: 1;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		padding: 0;
+		list-style: none;
+
+		& li:not(:last-child)::after {
+			content: '/';
+			margin: 0 0.5rem;
+			color: var(--accents-3);
+		}
+	}
+
+	.quiet {
+		font-size: small;
+		font-weight: 600;
+		letter-spacing: 0.3ch;
+		text-transform: uppercase;
+		color: var(--accents-4);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--theme-1);
+			text-decoration: underline;
+		}
+	}
+
+	.more {
+		margin-top: 1.5rem;
+
+		& a {
+			color: inherit;
+			text-decoration-color: var(--theme-1);
+
+			&:hover {
+				color: var(--theme-1);
+			}
+		}
+	}
+
+	@media (max-width: 560px) {
+		.tags {
+			flex-basis: 100%;
+			justify-content: flex-start;
+		}
+	}
+</style>

@@ -1,47 +1,36 @@
-# Astro Starter Kit: Minimal
+# agmmtoo — personal site
 
-```
-npm create astro@latest -- --template minimal
-```
+Built with [Astro](https://docs.astro.build), starting from the official blog template
+(`npm create astro@latest -- --template blog`). Static output, deployed to
+<https://agmmtoo.pages.dev>.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/minimal)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/minimal)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/minimal/devcontainer.json)
+## Commands
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+| Command          | Action                                       |
+| :--------------- | :------------------------------------------- |
+| `yarn install`   | Install dependencies (Node 22.23.4 or later) |
+| `yarn dev`       | Dev server at `localhost:4321`               |
+| `yarn build`     | Build the static site to `./dist/`           |
+| `yarn preview`   | Serve `./dist/` locally                      |
+| `yarn check`     | Type-check `.astro` and `.ts` files          |
 
-## 🚀 Project Structure
+## Where things live
 
-Inside of your Astro project, you'll see the following folders and files:
+- `src/content/posts/` — writing, one Markdown (or MDX) file per post. Frontmatter:
+  `title`, `description`, `pubDate`, optional `updatedDate` and `tags`.
+- `src/data/projects.json` — projects, in display order. `featured` puts one on the
+  landing page, `hidden` keeps it off the site, and `repo` overrides the GitHub repo
+  (default `agmmtoo/<slug>`) whose README becomes the project page.
+- `src/content.config.ts` — schemas for both of the above.
+- `src/styles/global.css` — colors (light and `.dark`), spacing and typography.
+- `src/data/resume.ts` — the short public profile behind `/resume/`, the home page's About
+  section, `/llms.txt` and the JSON-LD. The full resume lives on LinkedIn: keep email, phone,
+  employers and detailed history out of this file (the repo is public).
+- `src/consts.ts` — site title, description and social links.
 
-```
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Build-time network access
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                | Action                                           |
-| :--------------------- | :----------------------------------------------- |
-| `npm install`          | Installs dependencies                            |
-| `npm run dev`          | Starts local dev server at `localhost:3000`      |
-| `npm run build`        | Build your production site to `./dist/`          |
-| `npm run preview`      | Preview your build locally, before deploying     |
-| `npm run astro ...`    | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The build fetches each project's README from GitHub, plus the latest commit of this repo
+for the footer. If either fails, the build still succeeds: a project page falls back to
+its description, and the footer leaves out the "Updated on" line. Set `GITHUB_TOKEN` to
+avoid GitHub API rate limits on shared CI machines.

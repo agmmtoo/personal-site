@@ -1,22 +1,28 @@
 ---
-import Header from "../components/Header.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 
-import "../styles/global.css";
+interface Props extends HeadProps {
+	/** Reading pages use the warm "paper" background. */
+	paper?: boolean;
+}
 
-const { title, description } = Astro.props;
+const { paper = false, ...head } = Astro.props;
 ---
 
-<html lang="en">
-  <head>
-    <Header title={title} description={description} />
-  </head>
-  <body>
-    <Nav />
-    <main>
-      <slot />
-    </main>
-    <Footer />
-  </body>
+<!doctype html>
+<html lang={head.lang ?? 'en'}>
+	<head>
+		<BaseHead {...head} />
+		<slot name="head" />
+	</head>
+	<body class:list={{ paper }}>
+		<a class="skip-link" href="#content">Skip to content</a>
+		<Header />
+		<main id="content">
+			<slot />
+		</main>
+		<Footer />
+	</body>
 </html>

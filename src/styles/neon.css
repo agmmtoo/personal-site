@@ -13,12 +13,6 @@
     }
 }
 
-@property --to {
-    syntax: '<position>';
-    initial-value: right;
-    inherits: false;
-}
-
 @property --stop {
     syntax: '<percentage>';
     initial-value: 0%;

@@ -2,6 +2,7 @@
 title: "မြန်မာလိုရေးတဲ့စာ"
 description: "ပထမဆုံး မြန်မာဖွန့်အစမ်းစာ"
 pubDate: 2023-09-11
+lang: my
 tags: ["test", "mm"]
 ---
 
