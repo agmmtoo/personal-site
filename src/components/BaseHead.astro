@@ -1,0 +1,152 @@
+---
+// Import the global.css file here so that it is included on
+// all pages through the use of the <BaseHead /> component.
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { AUTHOR, OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE, SOCIAL_LINKS, TWITTER_HANDLE } from '../consts';
+import { profile } from '../data/resume';
+import { graph, personSummary, website } from '../utils/structured-data';
+
+export interface Props {
+	title?: string;
+	description?: string;
+	/** Open Graph type: a post is an article, the resume is a profile. */
+	type?: 'website' | 'article' | 'profile';
+	/** BCP 47 language of the page, e.g. "en" or "my". */
+	lang?: string;
+	image?: { src: string; width: number; height: number; alt: string };
+	article?: { publishedTime: Date; modifiedTime?: Date; tags?: string[] };
+	/** Keep thin pages (tag lists, 404) out of search results; links are still followed. */
+	noindex?: boolean;
+	/** Extra JSON-LD nodes for this page; the site and its author are always included. */
+	jsonLd?: Record<string, unknown>[];
+}
+
+const {
+	title,
+	description = SITE_DESCRIPTION,
+	type = 'website',
+	lang = 'en',
+	image = OG_IMAGE,
+	article,
+	noindex = false,
+	jsonLd = [],
+} = Astro.props;
+
+const site = Astro.site!;
+const canonicalURL = new URL(Astro.url.pathname, site);
+const fullTitle = title && title !== SITE_TITLE ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const imageURL = new URL(image.src, site);
+const locale = lang === 'my' ? 'my_MM' : 'en_US';
+
+// `<` is escaped so text inside the JSON can never close the script tag.
+// A page that describes the person in full (the resume) replaces the short version.
+const person = personSummary(site);
+const hasFullPerson = jsonLd.some((node) => node['@id'] === person['@id']);
+const structuredData = JSON.stringify(
+	graph(website(site), ...(hasFullPerson ? [] : [person]), ...jsonLd),
+).replace(
+	/</g,
+	'\\u003c',
+);
+
+// Matches --accents-1 (the header bar) in each theme.
+const themeColors = { light: '#fafafa', dark: '#232326' };
+---
+
+<!-- Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content={themeColors.light} data-light={themeColors.light} data-dark={themeColors.dark} />
+<meta name="format-detection" content="telephone=no" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="generator" content={Astro.generator} />
+
+<Font cssVariable="--font-inter" preload />
+<Font cssVariable="--font-montserrat" />
+
+<!-- Primary Meta Tags -->
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={AUTHOR} />
+<link rel="canonical" href={canonicalURL} />
+<meta
+	name="robots"
+	content={noindex
+		? 'noindex, follow'
+		: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+/>
+
+<!-- Discovery: feed, sitemap, profile and a summary for AI agents -->
+<link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} — writing`} href={new URL('rss.xml', site)} />
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+<link rel="author" href="/resume/" />
+<link rel="help" type="text/plain" title="llms.txt" href="/llms.txt" />
+
+<!-- Identity: these profiles belong to the same person as this site -->
+{SOCIAL_LINKS.map(({ href }) => <link rel="me" href={href} />)}
+
+<!-- Open Graph -->
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content={locale} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageURL} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content={String(image.width)} />
+<meta property="og:image:height" content={String(image.height)} />
+<meta property="og:image:alt" content={image.alt} />
+{
+	article && (
+		<>
+			<meta property="article:author" content={new URL('/resume/', site)} />
+			<meta property="article:published_time" content={article.publishedTime.toISOString()} />
+			{article.modifiedTime && (
+				<meta property="article:modified_time" content={article.modifiedTime.toISOString()} />
+			)}
+			{article.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+		</>
+	)
+}
+{
+	type === 'profile' && (
+		<>
+			<meta property="profile:first_name" content={profile.givenName} />
+			<meta property="profile:last_name" content={profile.familyName} />
+			<meta property="profile:username" content={profile.handle} />
+		</>
+	)
+}
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={TWITTER_HANDLE} />
+<meta name="twitter:creator" content={TWITTER_HANDLE} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={image.alt} />
+
+<!-- Structured data (schema.org JSON-LD) -->
+<script type="application/ld+json" set:html={structuredData} />
+
+<!--
+	Inlined and blocking so the right theme is applied before the first paint.
+	The saved choice wins; otherwise follow the operating system.
+-->
+<script is:inline>
+	(() => {
+		let stored = null;
+		try {
+			stored = localStorage.getItem('theme');
+		} catch {}
+		const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+		const isDark = stored ? stored === 'dark' : prefersDark;
+		document.documentElement.classList.toggle('dark', isDark);
+		const meta = document.querySelector('meta[name="theme-color"]');
+		if (meta) meta.content = isDark ? meta.dataset.dark : meta.dataset.light;
+	})();
+</script>

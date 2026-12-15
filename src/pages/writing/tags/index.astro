@@ -1,39 +1,62 @@
 ---
-import { getCollection } from "astro:content";
-import BaseLayout from "../../../layouts/BaseLayout.astro";
-const allPosts = await getCollection("posts");
-const tags = [...new Set(allPosts.map((post) => post.data.tags).flat())];
-const pageTitle = "Tag Index";
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, getTags } from '../../../utils/posts';
+
+const posts = await getPosts();
+const tags = (await getTags()).map((tag) => ({
+	tag,
+	count: posts.filter((post) => post.data.tags.includes(tag)).length,
+}));
 ---
 
-<BaseLayout pageTitle={pageTitle}>
-  <div class="tags">
-    {
-      tags.map((tag) => (
-        <p class="tag">
-          <a href={tag}>{tag}</a>
-        </p>
-      ))
-    }
-  </div>
+<BaseLayout title="Tags" description="Posts by tag" noindex>
+	<section>
+		<h1>Tags</h1>
+		<ul class="tags">
+			{
+				tags.map(({ tag, count }) => (
+					<li>
+						<a href={`/writing/tags/${tag}/`}>
+							{tag} <span>{count}</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</section>
 </BaseLayout>
+
 <style>
-  a {
-    color: #00539f;
-  }
+	section {
+		max-width: var(--content-width);
+		margin: 0 auto;
+	}
+	h1 {
+		margin-bottom: var(--padding-1);
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		display: inline-block;
+		padding: 0.5em 1em;
+		border: 1px dotted var(--accents-3);
+		border-radius: 0.5em;
+		background-color: var(--accents-1);
+		color: inherit;
+		text-decoration: none;
 
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0 auto;
-  }
-
-  .tag {
-    margin: 0.25em;
-    border: dotted 1px #a1a1a1;
-    border-radius: 0.5em;
-    padding: 0.5em 1em;
-    font-size: 1.15em;
-    background-color: #f8fcfd;
-  }
+		&:hover {
+			color: var(--theme-1);
+			border-color: var(--theme-1);
+		}
+	}
+	span {
+		color: var(--accents-4);
+		font-size: small;
+	}
 </style>

@@ -1,41 +1,44 @@
 ---
-import Info from "./Info.astro";
 import '../../styles/neon.css';
+import Info from './Info.astro';
 ---
 
 <section>
-  <h1 class="neon">Aung Myint Myat Oo</h1>
-  <Info />
+	<h1>
+		<span class="greeting">Hi, I'm</span>
+		<span class="neon">Aung Myint Myat Oo</span>
+		<span class="handle">aka @agmmtoo</span>
+	</h1>
+	<Info />
 </section>
 
 <style>
-  section {
-    min-height: 80vh;
-    display: grid;
-    place-items: center;
-  }
-  h1 {
-    font-size: max(48px, min(5vw, 76px));
-    font-family: Montserrat, sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.25rem;
-    font-weight: 700;
-  }
-
-  h1::before,
-  h1::after {
-    color: var(--theme-1);
-    font-family: Inter;
-    text-transform: initial;
-    font-size: small;
-    display: block;
-    margin-top: 1rem;
-  }
-  h1::before {
-    content: "Hi, I'm";
-  }
-  h1::after {
-    content: "aka @agmmtoo";
-    text-align: right;
-  }
+	section {
+		min-height: 80vh;
+		display: grid;
+		place-items: center;
+	}
+	h1 {
+		font-family: var(--font-display);
+		font-weight: 700;
+	}
+	.neon {
+		display: block;
+		font-size: max(48px, min(5vw, 76px));
+		text-transform: uppercase;
+		letter-spacing: 0.25rem;
+		line-height: 1.2;
+	}
+	.greeting,
+	.handle {
+		display: block;
+		margin-block: 1rem;
+		color: var(--theme-1);
+		font-family: var(--font-body);
+		font-size: small;
+		font-weight: 400;
+	}
+	.handle {
+		text-align: right;
+	}
 </style>

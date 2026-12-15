@@ -1,126 +1,130 @@
 ---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	projects: CollectionEntry<'projects'>[];
+}
+
 const { projects } = Astro.props;
-import type Project from "../types/Project";
 ---
 
-<div class="projects-grid">
-  {
-    projects.map((project: Project) => (
-      <div class="project">
-        <a href={`/projects/${project.slug}`} class="block-link">
-          <h4>{project.name}</h4>
-          <p>{project.description}</p>
-          {project.tags.map((tag) => (
-            <span class="tag">{tag}</span>
-          ))}
-        </a>
-        <div class="visit">
-          <a href={project.url}>Visit</a>
-        </div>
-      </div>
-    ))
-  }
-</div>
+<ul class="projects-grid">
+	{
+		projects.map(({ id, data }) => (
+			<li class="project">
+				<a href={`/projects/${id}/`} class="block-link">
+					<h2>{data.name}</h2>
+					<p>{data.description}</p>
+					<ul class="tags">
+						{data.tags.map((tag) => (
+							<li class="tag">{tag}</li>
+						))}
+					</ul>
+				</a>
+				{data.url && (
+					<div class="visit">
+						<a href={data.url}>Visit</a>
+					</div>
+				)}
+			</li>
+		))
+	}
+</ul>
 
 <style>
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    grid-gap: 1rem;
-  }
+	ul {
+		padding: 0;
+		list-style: none;
+	}
+	.projects-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+	}
+	@media (min-width: 768px) {
+		.projects-grid {
+			grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+			gap: 4rem;
+		}
+	}
 
-  @media (min-width: 768px) {
-    .projects-grid {
-      grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
-      gap: 4rem;
-    }
-  }
+	.project {
+		min-height: 12rem;
+		padding: 1rem;
+		border: 1px solid var(--accents-2);
+		border-radius: 4px;
+		display: flex;
+		flex-direction: column;
+		transition-property: color, border-color, box-shadow;
+		transition-duration: 300ms;
+		transition-timing-function: ease;
 
-  .project {
-    aspect-ratio: 2;
-    padding: 1rem;
-    border: 1px solid var(--accents-2);
-    border-radius: 4px;
-    transition-property: color, border-color, box-shadow;
-    transition-duration: 300ms;
-    transition-timing-function: ease;
-    display: flex;
-    flex-direction: column;
+		& > a {
+			flex-grow: 1;
+		}
+		& h2 {
+			font-size: 1rem;
+		}
+		& p {
+			margin-block: 1rem;
+			color: var(--accents-5);
+		}
+	}
+	@media (min-width: 768px) {
+		.project {
+			aspect-ratio: 2;
+		}
+	}
 
-    a {
-      flex-grow: 1;
-    }
+	.tag {
+		display: inline-block;
+		font-size: small;
+		color: var(--accents-4);
 
-    & p {
-      color: var(--accents-5);
-    }
+		&:not(:last-child)::after {
+			content: '/';
+			margin: 0 0.5rem;
+		}
+	}
 
-    .tag {
-      display: inline-block;
-      font-size: small;
-      color: var(--accents-4);
+	.visit {
+		text-align: center;
+		font-weight: 600;
+		font-size: small;
+		letter-spacing: 5px;
+		text-transform: uppercase;
 
-      &:not(:last-child)::after {
-      content: "/";
-      margin: 0 0.5rem;
-    }
-    }
-  }
+		& a {
+			display: block;
+			color: var(--accents-4);
+			text-decoration: none;
+			transition: color 0.3s ease;
+		}
+		&:hover a {
+			text-decoration: underline;
+		}
+	}
 
-  .project:hover {
-    border-color: var(--accents-1);
-    overflow: hidden;
-    box-shadow: var(--shadow-small);
+	.project:hover {
+		border-color: var(--accents-1);
+		box-shadow: var(--shadow-small);
 
-    & h4 {
-      color: var(--theme-1);
-    }
-
-    /* inner shadow */
-    .visit {
-      a {
-        color: var(--theme-1);
-      }
-
-      a::before,
-      a::after {
-        content: "-";
-      }
-    }
-
-    .tag {
-      color: var(--theme-1);
-    }
-  }
-
-  .visit {
-    text-align: center;
-    font-weight: 600;
-    font-size: small;
-    letter-spacing: 5px;
-    text-transform: uppercase;
-
-    a {
-      display: block;
-      color: var(--accents-4);
-      text-decoration: none;
-      transition: color 0.3s ease;
-    }
-  }
-
-  .visit:hover {
-    a {
-      text-decoration: underline;
-    }
-  }
-
-  .visit:hover a::before,
-  .visit:hover a::after {
-    content: none;
-  }
-
-  :global(.dark) .project:hover {
-    border-color: var(--theme-1);
-    background-color: var(--accents-1);
-  }
+		& h2,
+		& .tag,
+		& .visit a {
+			color: var(--theme-1);
+		}
+		& .visit a::before,
+		& .visit a::after {
+			content: '-';
+		}
+		& .visit:hover a::before,
+		& .visit:hover a::after {
+			content: none;
+		}
+	}
+	:global(:root.dark) .project:hover {
+		border-color: var(--theme-1);
+		background-color: var(--accents-1);
+	}
 </style>

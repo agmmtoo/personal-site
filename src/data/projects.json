@@ -11,7 +11,7 @@
     "name": "File Share",
     "featured": true,
     "description": "Sharing made easy with e2e encryption.",
-    "url": "https://file-share.deno.dev/",
+    "url": "https://file-share.file-share-cbe.workers.dev/",
     "slug": "file-share",
     "tags": ["deno", "hono", "typescript"]
   },

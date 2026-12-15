@@ -1,14 +1,38 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import ProjectGrid from "../../components/ProjectGrid.astro";
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../utils/projects';
+import { breadcrumbs } from '../../utils/structured-data';
 
-import getProjects from "../../utils/getProjects";
-const projects = getProjects();
+const projects = await getProjects();
+
+const site = Astro.site!;
+const jsonLd = [
+	{
+		'@type': 'CollectionPage',
+		name: 'Projects',
+		url: new URL('/projects/', site).href,
+		mainEntity: {
+			'@type': 'ItemList',
+			itemListElement: projects.map((p, i) => ({
+				'@type': 'ListItem',
+				position: i + 1,
+				name: p.data.name,
+				url: new URL(`/projects/${p.id}/`, site).href,
+			})),
+		},
+	},
+	breadcrumbs(site, [['Projects', '/projects/']]),
+];
 ---
 
-<BaseLayout title="Projects" description="Projects I've worked on">
-  <section class="page-heading">
-    <h1 class="subtitle">Projects</h1>
-  </section>
-  <ProjectGrid projects={projects} />
+<BaseLayout
+	title="Projects"
+	description="Projects by Aung Myint Myat Oo: web apps and tools built with Go, TypeScript and React."
+	jsonLd={jsonLd}
+>
+	<section class="page-heading">
+		<h1>Projects</h1>
+	</section>
+	<ProjectGrid projects={projects} />
 </BaseLayout>

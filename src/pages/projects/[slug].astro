@@ -1,24 +1,106 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import ProjectLayout from "../../layouts/ProjectLayout.astro";
+import type { CollectionEntry } from 'astro:content';
+import { GITHUB_USER } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects } from '../../utils/projects';
+import { getReadmeHtml } from '../../utils/readme';
+import { breadcrumbs, personId } from '../../utils/structured-data';
 
-import getProjects from "../../utils/getProjects";
-
-export function getStaticPaths() {
-  const projects = getProjects();
-
-  return projects.map((project) => ({
-    params: { slug: project.slug },
-    props: {
-      project,
-    },
-  }));
+export async function getStaticPaths() {
+	const projects = await getProjects();
+	return projects.map((project) => ({
+		params: { slug: project.id },
+		props: project,
+	}));
 }
+type Props = CollectionEntry<'projects'>;
 
-const { slug } = Astro.params;
-const { project } = Astro.props;
+const { id, data: project } = Astro.props;
+const repo = project.repo ?? `${GITHUB_USER}/${id}`;
+const readme = await getReadmeHtml(repo);
+
+const site = Astro.site!;
+const jsonLd = [
+	{
+		'@type': readme ? 'SoftwareSourceCode' : 'CreativeWork',
+		name: project.name,
+		description: project.description,
+		url: new URL(Astro.url.pathname, site).href,
+		keywords: project.tags,
+		author: { '@id': personId(site) },
+		...(readme ? { codeRepository: `https://github.com/${repo}` } : {}),
+		...(project.url.startsWith('http') ? { sameAs: project.url } : {}),
+	},
+	breadcrumbs(site, [
+		['Projects', '/projects/'],
+		[project.name, Astro.url.pathname],
+	]),
+];
 ---
 
-<BaseLayout title={slug} description={project.description}>
-  <ProjectLayout slug={slug} project={project} />
+<BaseLayout title={project.name} description={project.description} jsonLd={jsonLd}>
+	<div class="sticky-menu">
+		<a href="/projects/">&larr; Back</a>
+		{
+			project.url && (
+				<a href={project.url} target="_blank" rel="noopener">
+					Visit
+				</a>
+			)
+		}
+		{
+			readme && (
+				<a href={`https://github.com/${repo}`} target="_blank" rel="noopener">
+					Source Code
+				</a>
+			)
+		}
+	</div>
+
+	{
+		readme ? (
+			<article class="readme prose" set:html={readme} />
+		) : (
+			<article class="readme">
+				<h1>{project.name}</h1>
+				<p>{project.description}</p>
+			</article>
+		)
+	}
 </BaseLayout>
+
+<style>
+	.sticky-menu {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		margin-top: calc(-1 * var(--padding-1));
+		padding: 1rem 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		border-bottom: 1px solid var(--accents-2);
+		background-color: color-mix(in srgb, var(--background) 80%, transparent);
+		backdrop-filter: blur(4px);
+
+		& a {
+			color: inherit;
+			text-decoration: inherit;
+			font-weight: 600;
+
+			&:hover {
+				color: var(--theme-1);
+				text-decoration: underline;
+			}
+		}
+	}
+	.readme {
+		max-width: 80rem;
+		margin: var(--padding-1) auto 0;
+		line-height: 1.75;
+
+		& > * + * {
+			margin-top: 1.5rem;
+		}
+	}
+</style>
